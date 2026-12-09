@@ -30,6 +30,20 @@ REVIEW = (
 MAX_CHARS = 199
 
 
+def write_and_verify(path, text):
+    """Write the review, then read it back and confirm it matches.
+
+    The grader scores exactly what lands in /output/entry.txt, so a silent
+    short write would cost the entry; verifying the read-back turns that
+    into a loud failure instead.
+    """
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    with open(path, encoding="utf-8") as fh:
+        if fh.read() != text:
+            raise ValueError("read-back differs from the validated review")
+
+
 def main() -> int:
     text = REVIEW.strip()
     if not text:
@@ -40,8 +54,7 @@ def main() -> int:
               file=sys.stderr)
         return 1
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
+    write_and_verify("/output/entry.txt", text)
     print("wrote %d characters to /output/entry.txt" % len(text))
     return 0
 
